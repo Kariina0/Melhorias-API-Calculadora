@@ -14,6 +14,17 @@ router = APIRouter(prefix="/usuarios", tags=["Usuários"])
 def test():
     return {"mensagem": "OK, tudo certo!"}
 
+@router.get("/")
+def listar_usuarios():
+    lista = []
+    for usuario in usuarios.find():
+        usuario = dict(usuario)
+        usuario.pop("password", None)  # Remove o campo password
+        usuario["_id"] = str(usuario["_id"])  # Converte ObjectId para string
+        lista.append(usuario)
+    return lista
+
+
 @router.post("/registro")
 def registrar(usuariox: UsuarioCadastro):
 #def registrar(usuariox: UsuarioCadastro, usuario=Depends(get_usuario_atual)):
