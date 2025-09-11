@@ -6,6 +6,8 @@ from ..database import usuarios
 from ..config import ACCESS_TOKEN_EXPIRE_MINUTES
 from datetime import timedelta
 from ..viacep import buscar_cep
+from bson import ObjectId
+from fastapi import Body
 
 
 router = APIRouter(prefix="/usuarios", tags=["Usuários"])
@@ -23,6 +25,18 @@ def listar_usuarios():
         usuario["_id"] = str(usuario["_id"])  # Converte ObjectId para string
         lista.append(usuario)
     return lista
+
+@router.put("/{user_id}")
+def atualizar_usuario(user_id: str, dados: dict = Body(...)):
+    usuario = usuarios.find_one({"_id": ObjectId(user_id)})
+    if not usuario:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+
+    if "username" in dados:
+        dados.pop("username") 
+
+    usuarios.update_one({"_id": ObjectId(user_id)}, {"$set": dados})
+    return {"mensagem": "Usuário atualizado com sucesso!"}
 
 
 @router.post("/registro")
