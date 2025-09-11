@@ -22,7 +22,7 @@ class UsuarioLogin(BaseModel):
 
 class UsuarioCadastro(BaseModel):
     username: str
-    # password: str
+    password: str
     cep: str
     numero: str
     complemento: str

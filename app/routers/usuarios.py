@@ -8,6 +8,7 @@ from datetime import timedelta
 from ..viacep import buscar_cep
 from bson import ObjectId
 from fastapi import Body
+from fastapi import Depends
 
 
 router = APIRouter(prefix="/usuarios", tags=["Usuários"])
@@ -21,8 +22,8 @@ def listar_usuarios():
     lista = []
     for usuario in usuarios.find():
         usuario = dict(usuario)
-        usuario.pop("password", None)  # Remove o campo password
-        usuario["_id"] = str(usuario["_id"])  # Converte ObjectId para string
+        usuario.pop("password", None)  
+        usuario["_id"] = str(usuario["_id"]) 
         lista.append(usuario)
     return lista
 
@@ -37,6 +38,18 @@ def atualizar_usuario(user_id: str, dados: dict = Body(...)):
 
     usuarios.update_one({"_id": ObjectId(user_id)}, {"$set": dados})
     return {"mensagem": "Usuário atualizado com sucesso!"}
+
+
+@router.delete("/{user_id}")
+def deletar_usuario(user_id: str, usuario_atual=Depends(get_usuario_atual)):
+    usuario = usuarios.find_one({"_id": ObjectId(user_id)})
+    if not usuario:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado")
+    if usuario["username"] == usuario_atual["username"]:
+        raise HTTPException(status_code=403, detail="Você não pode deletar a si mesmo.")
+
+    usuarios.delete_one({"_id": ObjectId(user_id)})
+    return {"mensagem": "Usuário deletado com sucesso!"}
 
 
 @router.post("/registro")
